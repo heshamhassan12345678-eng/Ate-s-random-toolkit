@@ -6,6 +6,7 @@ what this tool does
 - shows every installed app that has an accessibility service: app icon, app name and a round checkbox
 - tap the checkbox to turn accessibility on or off for that app in one click
 - batch select: long press an app (or tap Select), pick apps or tap All, then Grant or Revoke them all at once
+- the first time you tap All then Grant, a one-time popup warns you that some services can make navigating the device harder (accept at your own risk)
 - works for sideloaded apps too (skips Android's "Restricted setting" block)
 - after Shizuku connects once, it keeps working even when Shizuku is stopped (it gives itself WRITE_SECURE_SETTINGS)
 
