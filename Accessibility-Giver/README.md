@@ -1,0 +1,24 @@
+# Accessibility Giver
+
+Gives apps accessibility permission in one click using Shizuku
+
+what this tool does
+- shows every installed app that has an accessibility service: app icon, app name and a round checkbox
+- tap the checkbox to turn accessibility on or off for that app in one click
+- batch select: long press an app (or tap Select), pick apps or tap All, then Grant or Revoke them all at once
+- works for sideloaded apps too (skips Android's "Restricted setting" block)
+- after Shizuku connects once, it keeps working even when Shizuku is stopped (it gives itself WRITE_SECURE_SETTINGS)
+
+how to use
+1. install and start Shizuku (wireless debugging or root)
+2. open Accessibility Giver and tap Allow
+3. tap the circles
+
+no Shizuku? run this once from a computer instead:
+```
+adb shell pm grant com.accessibilitygiver android.permission.WRITE_SECURE_SETTINGS
+```
+
+needs Android 8.0+ and Shizuku 11+
+
+the APK in this folder is built automatically by GitHub Actions from the source zip
