@@ -2,6 +2,10 @@
 
 Float any image above your other windows, so you can use it as a drawing or tracing reference.
 
+> **⚠️ Untested:** this version hasn't been tested on a real Linux desktop yet, only on a virtual display.
+> It might not work at all on some distros or desktops. If it doesn't work for you, use it at your own risk
+> or try the Windows or Android version.
+
 ## Files
 
 | File | What it is |
@@ -75,7 +79,7 @@ You can also skip it and just run `./ImageOverlay`.
 - If it won't start and says `xcb` couldn't be loaded, install: `sudo apt install libxcb-cursor0`
 - The first start takes a few seconds while the app unpacks itself
 - Settings are saved in `~/.config/ImageOverlay`
-- Runs on Ubuntu 22.04, Debian 12, Fedora 36 and newer (64-bit)
+- Built for 64-bit distros about as new as Ubuntu 22.04, Debian 12 or Fedora 36, but not tested on any of them
 
 ## Building from source
 
