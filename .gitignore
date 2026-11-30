@@ -1,0 +1,30 @@
+# Build output (downloads go on the Releases page, not in the repo)
+build/
+dist/
+*.apk
+*.aab
+*.exe
+*.tar.gz
+*.zip
+
+# Gradle / Android Studio
+.gradle/
+.kotlin/
+.idea/
+*.iml
+local.properties
+captures/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Signing keys must never be committed
+*.jks
+*.keystore
+*.p12
+
+# OS junk
+.DS_Store
+Thumbs.db

@@ -1,0 +1,23 @@
+name: Build all
+
+# Rebuilds every tool and refreshes its download on the Releases page.
+# Run it from the Actions tab (Build all -> Run workflow), for example after changing the signing key.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  accessibility-giver:
+    uses: ./.github/workflows/accessibility-giver.yml
+    secrets: inherit
+  image-overlay-android:
+    uses: ./.github/workflows/image-overlay-android.yml
+    secrets: inherit
+  image-overlay-desktop:
+    uses: ./.github/workflows/image-overlay-desktop.yml
+    secrets: inherit
+  run-as-admin:
+    uses: ./.github/workflows/run-as-admin.yml
+    secrets: inherit

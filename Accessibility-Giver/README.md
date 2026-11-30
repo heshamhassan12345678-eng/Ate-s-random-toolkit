@@ -24,4 +24,28 @@ adb shell pm grant com.accessibilitygiver android.permission.WRITE_SECURE_SETTIN
 
 version 1.1, needs Android 8.0+ and Shizuku 11+
 
-the APK in this folder is built automatically by GitHub Actions from the source zip
+## download
+
+[AccessibilityGiver-v1.1.apk](https://github.com/heshamhassan12345678-eng/Ate-s-random-toolkit/releases/download/accessibility-giver-v1.1/AccessibilityGiver-v1.1.apk), or see the [Releases page](https://github.com/heshamhassan12345678-eng/Ate-s-random-toolkit/releases)
+
+## how it works
+
+Android keeps the turned-on accessibility services in two secure settings, `enabled_accessibility_services` and
+`accessibility_enabled`. Normal apps can't change them, but the shell user can, and Shizuku lets this app run as the shell user.
+
+1. when Shizuku connects, the app runs `pm grant com.accessibilitygiver android.permission.WRITE_SECURE_SETTINGS` once
+2. after that it writes the settings itself, so toggles are instant and keep working even after Shizuku stops
+3. if that grant fails, it runs `settings put secure ...` through Shizuku every time instead
+
+## building from source
+
+the code is in [`source/`](source/). open it in Android Studio, or run `./gradlew assembleRelease` in that folder.
+the APK ends up in `app/build/outputs/apk/release/`. GitHub Actions builds it automatically when the source changes
+
+| file | what it does |
+| --- | --- |
+| `UserService.kt` + `IUserService.aidl` | runs inside Shizuku with shell/root rights and runs `pm` / `settings` |
+| `ShizukuManager.kt` | Shizuku status, asking for permission, connecting to the user service |
+| `AccessibilityController.kt` | lists apps with accessibility services, reads and writes the secure settings |
+| `MainViewModel.kt` | state, one-tap toggle, batch selection |
+| `ui/AccessibilityGiverScreen.kt` | the screen: dark background, rounded cards, icon, name and round checkbox |

@@ -4,21 +4,24 @@ on:
   push:
     branches: [main]
     paths:
-      - "Image-Overlay/Windows/*.zip"
-      - "Image-Overlay/Linux/*.zip"
+      - "Image-Overlay/Desktop-source/**"
       - ".github/workflows/image-overlay-desktop.yml"
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: write
 
 env:
-  # Bump this together with the zip names and VERSION in imageoverlay/__init__.py
+  # Bump this together with VERSION in Desktop-source/imageoverlay/__init__.py and the download links in the READMEs
   VERSION: "1.0"
 
 jobs:
   windows:
     runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: Image-Overlay/Desktop-source
     steps:
       - uses: actions/checkout@v4
 
@@ -26,20 +29,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Unpack source
-        shell: pwsh
-        run: Expand-Archive "Image-Overlay/Windows/ImageOverlayDesktop-v$env:VERSION.zip" -DestinationPath "$env:RUNNER_TEMP/src"
-
       - name: Build ImageOverlay.exe
         shell: pwsh
-        working-directory: ${{ runner.temp }}/src/ImageOverlayDesktop-v${{ env.VERSION }}
         run: |
           python -m pip install -r requirements.txt pyinstaller pillow
           python build.py
 
       - name: Check that it starts
         shell: pwsh
-        working-directory: ${{ runner.temp }}/src/ImageOverlayDesktop-v${{ env.VERSION }}
         run: |
           $app = Start-Process -FilePath "dist\ImageOverlay.exe" -PassThru
           Start-Sleep -Seconds 15
@@ -49,16 +46,19 @@ jobs:
 
       - name: Name the file
         shell: pwsh
-        run: Copy-Item "$env:RUNNER_TEMP/src/ImageOverlayDesktop-v$env:VERSION/dist/ImageOverlay.exe" "ImageOverlay-Windows-v$env:VERSION.exe"
+        run: Copy-Item "dist/ImageOverlay.exe" "$env:RUNNER_TEMP/ImageOverlay-Windows-v$env:VERSION.exe"
 
       - uses: actions/upload-artifact@v4
         with:
           name: ImageOverlay-Windows
-          path: ImageOverlay-Windows-v${{ env.VERSION }}.exe
+          path: ${{ runner.temp }}/ImageOverlay-Windows-v${{ env.VERSION }}.exe
 
   linux:
     # Built on an older Ubuntu so the app also runs on older distros.
     runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: Image-Overlay/Desktop-source
     steps:
       - uses: actions/checkout@v4
 
@@ -72,17 +72,12 @@ jobs:
           sudo apt-get install -y xvfb libegl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 \
             libxcb-keysyms1 libxcb-render-util0 libxcb-xinerama0 libxcb-xkb1 libxcb-shape0 libxcb-randr0
 
-      - name: Unpack source
-        run: unzip -q "Image-Overlay/Linux/ImageOverlayDesktop-v$VERSION.zip" -d "$RUNNER_TEMP/src"
-
       - name: Build ImageOverlay
-        working-directory: ${{ runner.temp }}/src/ImageOverlayDesktop-v${{ env.VERSION }}
         run: |
           python -m pip install -r requirements.txt pyinstaller pillow
           python build.py
 
       - name: Check that it starts
-        working-directory: ${{ runner.temp }}/src/ImageOverlayDesktop-v${{ env.VERSION }}
         run: |
           status=0
           xvfb-run -a timeout 15 ./dist/ImageOverlay || status=$?
@@ -91,42 +86,39 @@ jobs:
 
       - name: Package
         run: |
-          src="$RUNNER_TEMP/src/ImageOverlayDesktop-v$VERSION"
-          pkg="ImageOverlay-Linux-v$VERSION"
+          pkg="$RUNNER_TEMP/ImageOverlay-Linux-v$VERSION"
           mkdir "$pkg"
-          cp "$src/dist/ImageOverlay" "$pkg/"
-          cp "$src/packaging/linux/install.sh" "$pkg/"
-          cp "$src/imageoverlay/icon.png" "$pkg/image-overlay.png"
+          cp dist/ImageOverlay "$pkg/"
+          cp packaging/linux/install.sh "$pkg/"
+          cp imageoverlay/icon.png "$pkg/image-overlay.png"
           chmod +x "$pkg/ImageOverlay" "$pkg/install.sh"
-          tar -czf "$pkg-x86_64.tar.gz" "$pkg"
+          tar -czf "$pkg-x86_64.tar.gz" -C "$RUNNER_TEMP" "ImageOverlay-Linux-v$VERSION"
 
       - uses: actions/upload-artifact@v4
         with:
           name: ImageOverlay-Linux
-          path: ImageOverlay-Linux-v${{ env.VERSION }}-x86_64.tar.gz
+          path: ${{ runner.temp }}/ImageOverlay-Linux-v${{ env.VERSION }}-x86_64.tar.gz
 
-  commit:
+  publish:
     needs: [windows, linux]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
       - uses: actions/download-artifact@v4
         with:
-          name: ImageOverlay-Windows
-          path: Image-Overlay/Windows
+          path: dist
+          merge-multiple: true
 
-      - uses: actions/download-artifact@v4
-        with:
-          name: ImageOverlay-Linux
-          path: Image-Overlay/Linux
-
-      - name: Commit the apps to the repository
+      - name: Publish to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add "Image-Overlay/Windows/ImageOverlay-Windows-v$VERSION.exe" \
-                  "Image-Overlay/Linux/ImageOverlay-Linux-v$VERSION-x86_64.tar.gz"
-          git commit -m "Build Image Overlay v$VERSION for Windows and Linux" || exit 0
-          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
-          exit 1
+          tag="image-overlay-desktop-v$VERSION"
+          files="dist/ImageOverlay-Windows-v$VERSION.exe dist/ImageOverlay-Linux-v$VERSION-x86_64.tar.gz"
+          notes="Windows and Linux (Linux is untested). Built from ${GITHUB_SHA::7}. How to use it: https://github.com/$GITHUB_REPOSITORY/tree/main/Image-Overlay"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" $files --clobber
+            gh release edit "$tag" --notes "$notes"
+          else
+            gh release create "$tag" $files --title "Image Overlay for Windows and Linux v$VERSION" --notes "$notes" --target "$GITHUB_SHA"
+          fi

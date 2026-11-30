@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- head -->
+    <path android:fillColor="#FFF2F2F2"
+        android:pathData="M48,30a6,6 0,1 0,12 0a6,6 0,1 0,-12 0z" />
+    <!-- arms -->
+    <path android:strokeColor="#FFF2F2F2" android:strokeWidth="5"
+        android:strokeLineCap="round" android:pathData="M37,43L71,43" />
+    <!-- body -->
+    <path android:strokeColor="#FFF2F2F2" android:strokeWidth="6"
+        android:strokeLineCap="round" android:pathData="M54,43L54,60" />
+    <!-- legs -->
+    <path android:strokeColor="#FFF2F2F2" android:strokeWidth="5"
+        android:strokeLineCap="round" android:pathData="M54,60L46,77M54,60L61,74" />
+    <!-- green check badge -->
+    <path android:fillColor="#FF5BE08A"
+        android:pathData="M63,72a10,10 0,1 0,20 0a10,10 0,1 0,-20 0z" />
+    <path android:strokeColor="#FF0E2418" android:strokeWidth="3"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M68,72L71.5,75.5L78,68.5" />
+</vector>

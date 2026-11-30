@@ -6,12 +6,10 @@ Float any image above your other windows, so you can use it as a drawing or trac
 > It might not work at all on some distros or desktops. If it doesn't work for you, use it at your own risk
 > or try the Windows or Android version.
 
-## Files
+## Download
 
-| File | What it is |
-| --- | --- |
-| `ImageOverlay-Linux-v1.0-x86_64.tar.gz` | The app (64-bit), with an install script |
-| `ImageOverlayDesktop-v1.0.zip` | Source code (shared with the Windows version) |
+[ImageOverlay-Linux-v1.0-x86_64.tar.gz](https://github.com/heshamhassan12345678-eng/Ate-s-random-toolkit/releases/download/image-overlay-desktop-v1.0/ImageOverlay-Linux-v1.0-x86_64.tar.gz): the app (64-bit), with an install script.
+The source code is in [`Desktop-source`](../Desktop-source/), shared with the Windows version.
 
 ## Features
 
@@ -84,9 +82,9 @@ You can also skip it and just run `./ImageOverlay`.
 ## Building from source
 
 1. Install Python 3.12
-2. Unzip `ImageOverlayDesktop-v1.0.zip` and open the folder
+2. Open the [`Desktop-source`](../Desktop-source/) folder
 3. Run `pip install -r requirements.txt pyinstaller pillow`
 4. Run `python build.py`
 5. The app is at `dist/ImageOverlay`
 
-GitHub Actions builds it automatically whenever the zip changes.
+GitHub Actions builds it automatically when the source changes.

@@ -2,12 +2,10 @@
 
 Put any image from your phone on top of other apps, so you can use it as a drawing or tracing reference.
 
-## Files
+## Download
 
-| File | What it is |
-| --- | --- |
-| `ImageOverlayAndroid-v1.5.1-debug.apk` | The app, ready to install (under 1 MB) |
-| `ImageOverlayAndroid-v1.5.1.zip` | Source code (under 30 KB) |
+[ImageOverlay-Android-v1.5.1.apk](https://github.com/heshamhassan12345678-eng/Ate-s-random-toolkit/releases/download/image-overlay-android-v1.5.1/ImageOverlay-Android-v1.5.1.apk) (under 1 MB).
+The source code is in [`source/`](source/).
 
 ## Features
 
@@ -61,9 +59,9 @@ Put any image from your phone on top of other apps, so you can use it as a drawi
 
 ## Building from source
 
-1. Unzip `ImageOverlayAndroid-v1.5.1.zip`
-2. Open the project folder (the one with `settings.gradle.kts`) in Android Studio or Code on the Go
-3. Run `gradle :app:assembleDebug`
-4. The APK is at `app/build/outputs/apk/debug/app-debug.apk`
+1. Open the [`source`](source/) folder (the one with `settings.gradle.kts`) in Android Studio or Code on the Go
+2. Run `./gradlew assembleRelease` (or `gradle :app:assembleDebug` in Code on the Go)
+3. The APK is in `app/build/outputs/apk/release/` (or `debug/`)
 
 Built with Android Gradle Plugin 9.5.0, Gradle 9.6.1, compile SDK 36.
+GitHub Actions builds it automatically when the source changes.

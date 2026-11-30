@@ -4,51 +4,72 @@ on:
   push:
     branches: [main]
     paths:
-      - "Accessibility-Giver/*.zip"
+      - "Accessibility-Giver/source/**"
       - ".github/workflows/accessibility-giver.yml"
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: write
 
 env:
-  # Bump this together with the zip name and versionName in app/build.gradle.kts
+  # Bump this together with versionName in source/app/build.gradle.kts and the download links in the READMEs
   VERSION: "1.1"
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Accessibility-Giver/source
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Unpack source
-        run: unzip -q Accessibility-Giver/AccessibilityGiver-v${{ env.VERSION }}.zip -d "$RUNNER_TEMP/src"
+      - name: Load the signing key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          if [ -n "$SIGNING_KEY" ]; then
+            echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "SIGNING_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No SIGNING_KEY secret, so this APK is signed with a temporary key"
+          fi
 
-      - name: Build debug APK
-        working-directory: ${{ runner.temp }}/src/AccessibilityGiver-v${{ env.VERSION }}
+      - name: Build APK
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
-
-      - name: Copy APK into the tool folder
-        run: cp "$RUNNER_TEMP/src/AccessibilityGiver-v$VERSION/app/build/outputs/apk/debug/app-debug.apk" "Accessibility-Giver/AccessibilityGiver-v$VERSION-debug.apk"
+          ./gradlew assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/AccessibilityGiver-v$VERSION.apk"
 
       - uses: actions/upload-artifact@v4
         with:
           name: AccessibilityGiver-apk
-          path: Accessibility-Giver/AccessibilityGiver-v${{ env.VERSION }}-debug.apk
+          path: ${{ runner.temp }}/AccessibilityGiver-v${{ env.VERSION }}.apk
 
-      - name: Commit APK to the repository
+      - name: Publish to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add "Accessibility-Giver/AccessibilityGiver-v$VERSION-debug.apk"
-          git commit -m "Build Accessibility Giver v$VERSION APK" || exit 0
-          git push
+          tag="accessibility-giver-v$VERSION"
+          apk="$RUNNER_TEMP/AccessibilityGiver-v$VERSION.apk"
+          notes="Built from ${GITHUB_SHA::7}. How to use it: https://github.com/$GITHUB_REPOSITORY/tree/main/Accessibility-Giver"
+          if [ -z "$SIGNING_KEYSTORE" ]; then
+            notes="$notes"$'\n\n'"⚠️ Signed with a temporary key, so it won't install over other builds."
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$apk" --clobber
+            gh release edit "$tag" --notes "$notes"
+          else
+            gh release create "$tag" "$apk" --title "Accessibility Giver v$VERSION" --notes "$notes" --target "$GITHUB_SHA"
+          fi

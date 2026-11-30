@@ -50,4 +50,11 @@ things it can't do
 
 version 0.1 beta (untested), needs Android 11+ and Shizuku 11+
 
-the APK in this folder is built from the source zip
+## download
+
+[RunAsAdmin-v0.1.apk](https://github.com/heshamhassan12345678-eng/Ate-s-random-toolkit/releases/download/run-as-admin-v0.1/RunAsAdmin-v0.1.apk) (about 60 KB), or see the [Releases page](https://github.com/heshamhassan12345678-eng/Ate-s-random-toolkit/releases)
+
+## building from source
+
+the code is in [`source/`](source/). open it in Android Studio, or run `./gradlew assembleRelease` in that folder.
+the APK ends up in `app/build/outputs/apk/release/`. GitHub Actions builds it automatically when the source changes

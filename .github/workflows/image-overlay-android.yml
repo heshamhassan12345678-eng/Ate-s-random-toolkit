@@ -1,0 +1,75 @@
+name: Build Image Overlay for Android
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Image-Overlay/Android/source/**"
+      - ".github/workflows/image-overlay-android.yml"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: write
+
+env:
+  # Bump this together with versionName in source/app/build.gradle.kts and the download links in the READMEs
+  VERSION: "1.5.1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Image-Overlay/Android/source
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Load the signing key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          if [ -n "$SIGNING_KEY" ]; then
+            echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "SIGNING_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No SIGNING_KEY secret, so this APK is signed with a temporary key"
+          fi
+
+      - name: Build APK
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/ImageOverlay-Android-v$VERSION.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ImageOverlay-Android-apk
+          path: ${{ runner.temp }}/ImageOverlay-Android-v${{ env.VERSION }}.apk
+
+      - name: Publish to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="image-overlay-android-v$VERSION"
+          apk="$RUNNER_TEMP/ImageOverlay-Android-v$VERSION.apk"
+          notes="Built from ${GITHUB_SHA::7}. How to use it: https://github.com/$GITHUB_REPOSITORY/tree/main/Image-Overlay/Android"
+          if [ -z "$SIGNING_KEYSTORE" ]; then
+            notes="$notes"$'\n\n'"⚠️ Signed with a temporary key, so it won't install over other builds."
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$apk" --clobber
+            gh release edit "$tag" --notes "$notes"
+          else
+            gh release create "$tag" "$apk" --title "Image Overlay for Android v$VERSION" --notes "$notes" --target "$GITHUB_SHA"
+          fi
