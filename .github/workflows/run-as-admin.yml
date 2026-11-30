@@ -1,0 +1,55 @@
+name: Build Run As Admin
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Run-As-Admin/*.zip"
+      - ".github/workflows/run-as-admin.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # Bump this together with the zip name and versionName in app/build.gradle.kts
+  VERSION: "0.1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Unpack source
+        run: unzip -q Run-As-Admin/RunAsAdmin-v${{ env.VERSION }}.zip -d "$RUNNER_TEMP/src"
+
+      # Release build: shrunk with R8 (smaller and lighter), signed with the debug key.
+      - name: Build APK
+        working-directory: ${{ runner.temp }}/src/RunAsAdmin-v${{ env.VERSION }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Copy APK into the tool folder
+        run: cp "$RUNNER_TEMP/src/RunAsAdmin-v$VERSION/app/build/outputs/apk/release/app-release.apk" "Run-As-Admin/RunAsAdmin-v$VERSION.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RunAsAdmin-apk
+          path: Run-As-Admin/RunAsAdmin-v${{ env.VERSION }}.apk
+
+      - name: Commit APK to the repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add "Run-As-Admin/RunAsAdmin-v$VERSION.apk"
+          git commit -m "Build Run As Admin v$VERSION APK" || exit 0
+          git push
