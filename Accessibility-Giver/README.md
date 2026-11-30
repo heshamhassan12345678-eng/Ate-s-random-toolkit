@@ -22,6 +22,6 @@ no Shizuku? run this once from a computer instead:
 adb shell pm grant com.accessibilitygiver android.permission.WRITE_SECURE_SETTINGS
 ```
 
-needs Android 8.0+ and Shizuku 11+
+version 1.1, needs Android 8.0+ and Shizuku 11+
 
 the APK in this folder is built automatically by GitHub Actions from the source zip
