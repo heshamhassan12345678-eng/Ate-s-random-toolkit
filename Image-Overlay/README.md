@@ -1,25 +1,69 @@
 # Image Overlay
 
-An overlay tool that lets you put an image from your device on top of other apps, as a drawing or reference guide
+Put any image from your phone on top of other apps, so you can use it as a drawing or tracing reference.
 
-what this tool does
-- choose an image from the device and show it as an overlay above any app
-- drag the image to move it and pinch to resize it (the toolbar stays the same size)
-- change the image opacity with the slider
-- the toolbar hides after 2 seconds, then touches pass through the image so you can draw in the app underneath
-- double tap the small corner grip to bring the toolbar back and move or edit the image again
-- close the overlay and pick a new image any time
-- every image you open is saved in a history list on the home screen, newest first, tap one to open it again
-- follows your system light/dark theme
+## Files
 
-how to use
-1. open Image Overlay and tap +
-2. pick an image
-3. allow "display over other apps" when Android asks, then come back to the app
-4. place and resize the image, then wait 2 seconds and start drawing
+| File | What it is |
+| --- | --- |
+| `ImageOverlayAndroid-v1.5.1-debug.apk` | The app, ready to install (under 1 MB) |
+| `ImageOverlayAndroid-v1.5.1.zip` | Source code (under 30 KB) |
 
-needs Android 8.0+
+## Features
 
-on Android 12 and newer, touch-through only works because the overlay is kept just under 80% opacity while in drawing mode, and some phones or secure apps may still block overlays
+**Overlay**
+- Shows a picture from your device above any app
+- Drag the image to move it, pinch to resize it
+- Opacity slider to make the image see-through
+- The toolbar stays the same size when you resize the image
 
-the tool is very lite: the APK is under 1 MB and the source is under 30 KB
+**Drawing mode (touch-through)**
+- The toolbar hides after 2 seconds without touching it
+- After that, touches pass through the image, so you can draw in the app underneath
+- A small corner grip stays on the image. Double-tap it to bring the toolbar back
+
+**Image history**
+- Every image you open is saved on the home screen, newest first
+- Tap an image in the list to open it again
+
+**Other**
+- Follows your phone's light or dark theme
+- A notification shows while the overlay is open, with a **Close preview** button
+
+## Toolbar
+
+| Button | What it does |
+| --- | --- |
+| `IMG` | Drag to move the whole overlay |
+| `◐` + slider | Change the image opacity (0–100%) |
+| `×` | Close the overlay |
+| `↗` (corner grip) | Double-tap to show the toolbar again |
+
+## How to use
+
+1. Open **Image Overlay** and tap **+**
+2. Pick an image
+3. When Android asks, allow **Display over other apps**, then go back to the app
+4. Move and resize the image where you want it
+5. Wait 2 seconds and start drawing. Touches now go to the app under the image
+6. To move or change the image again, double-tap the corner grip
+
+## Requirements
+
+- Android 8.0 or newer
+- Permissions: **display over other apps**, and **notifications** for the "overlay is active" notification
+
+## Good to know
+
+- On Android 12 and newer, Android only lets touches pass through overlays that are under 80% opacity. Set the slider below 100% for drawing mode to work there (anything under 100% keeps the window at 79%)
+- The corner grip still catches touches in its small area
+- Some phones or secure apps (like banking apps) may still block overlays
+
+## Building from source
+
+1. Unzip `ImageOverlayAndroid-v1.5.1.zip`
+2. Open the project folder (the one with `settings.gradle.kts`) in Android Studio or Code on the Go
+3. Run `gradle :app:assembleDebug`
+4. The APK is at `app/build/outputs/apk/debug/app-debug.apk`
+
+Built with Android Gradle Plugin 9.5.0, Gradle 9.6.1, compile SDK 36.
