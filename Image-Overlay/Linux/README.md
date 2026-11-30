@@ -74,7 +74,7 @@ You can also skip it and just run `./ImageOverlay`.
 ## Good to know
 
 - **Wayland:** Wayland doesn't let apps keep a window on top, so the app runs through XWayland automatically.
-  This works on GNOME, KDE and most other desktops
+  This should work on GNOME, KDE and most other desktops, but hasn't been tested
 - **Opacity and see-through corners** need a compositor, which all common desktops have
 - If it won't start and says `xcb` couldn't be loaded, install: `sudo apt install libxcb-cursor0`
 - The first start takes a few seconds while the app unpacks itself
