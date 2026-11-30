@@ -2,6 +2,10 @@
 
 "Run as administrator" for Android, using Shizuku
 
+> **⚠️ Untested:** this hasn't been tested on a real phone yet. It builds, and the popup screens below were
+> rendered from the app's code, but holding new apps on their first launch and granting permissions
+> haven't been tried on a device. It might not work at all on some phones. Use it at your own risk.
+
 the first time you open an app you just installed, it doesn't open straight away. the screen goes grey and you get asked:
 
 ![popup](screenshots/popup.png)
@@ -44,6 +48,6 @@ things it can't do
 - SMS and call log permissions can fail for sideloaded apps (Android restricts them)
 - the main screen just says "still in beta, nothing is here" for now
 
-version 0.1 beta, needs Android 11+ and Shizuku 11+
+version 0.1 beta (untested), needs Android 11+ and Shizuku 11+
 
 the APK in this folder is built from the source zip
